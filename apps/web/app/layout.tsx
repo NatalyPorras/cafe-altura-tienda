@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
-import { Fraunces, Geist } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Geist } from "next/font/google";
+import { TIENDA, URL_SITIO } from "@/lib/tienda";
 import "./globals.css";
 
-const titulos = Fraunces({
+const titulos = Bricolage_Grotesque({
   variable: "--fuente-titulos",
   subsets: ["latin"],
-  axes: ["opsz"],
 });
 
 const texto = Geist({
@@ -14,9 +14,21 @@ const texto = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "Café Altura · Café peruano de especialidad",
-  description:
-    "Café de altura de Junín, Pasco, Cusco, Amazonas, Puno y Cajamarca, tostado cada semana y enviado a todo el Perú.",
+  metadataBase: new URL(URL_SITIO),
+  title: {
+    default: `${TIENDA.nombre} · Café peruano de especialidad`,
+    template: `%s · ${TIENDA.nombre}`,
+  },
+  description: TIENDA.descripcion,
+  openGraph: {
+    siteName: TIENDA.nombre,
+    locale: "es_PE",
+    type: "website",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f7f3ec",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
