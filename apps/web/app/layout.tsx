@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Geist } from "next/font/google";
+import { OPEN_GRAPH } from "@/lib/metadatos";
 import { TIENDA, URL_SITIO } from "@/lib/tienda";
 import "./globals.css";
 
@@ -20,11 +21,7 @@ export const metadata: Metadata = {
     template: `%s · ${TIENDA.nombre}`,
   },
   description: TIENDA.descripcion,
-  openGraph: {
-    siteName: TIENDA.nombre,
-    locale: "es_PE",
-    type: "website",
-  },
+  openGraph: OPEN_GRAPH,
 };
 
 export const viewport: Viewport = {

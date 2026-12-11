@@ -1,5 +1,6 @@
 import { ArrowRight, Flame, ShieldCheck, Truck } from "lucide-react";
 import type { Metadata } from "next";
+import { OPEN_GRAPH } from "@/lib/metadatos";
 import Link from "next/link";
 import { AvisoSinConexion } from "@/components/aviso-sin-conexion";
 import { TarjetaProducto } from "@/components/producto/tarjeta-producto";
@@ -11,7 +12,7 @@ import { ENVIO_CENTIMOS, ENVIO_GRATIS_DESDE } from "@/lib/tienda";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
-  openGraph: { url: "/" },
+  openGraph: { ...OPEN_GRAPH, url: "/" },
 };
 
 async function datosPortada() {

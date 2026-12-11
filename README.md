@@ -1,17 +1,40 @@
 # Café Altura · Tienda en línea
 
-Tienda de una marca inventada de café peruano de especialidad: catálogo con filtros, carrito, pago en modo prueba con Stripe y panel de pedidos. En construcción.
+Tienda en línea de una tostadora de café peruano de especialidad: catálogo con filtros y búsqueda, carrito que se guarda, pago con Stripe en modo prueba y un panel para manejar pedidos, productos y stock. Café Altura es una marca inventada y **no se cobra dinero real**.
+
+## Qué hace
+
+**Para el cliente**, sin crear cuenta:
+
+- Catálogo por categoría (café en grano, café molido, accesorios) con búsqueda que ignora tildes y mayúsculas.
+- Cada producto tiene sus variantes (peso y molido, o color y tamaño) con su precio y su stock; avisa cuando quedan pocas unidades.
+- Carrito que se guarda en el navegador y se sincroniza entre pestañas, con el envío gratis a la vista desde S/ 150.
+- Pago en Stripe Checkout, en soles y en español. Al volver, la página del pedido espera la confirmación del pago y llega un correo con el resumen.
+
+**Para la tienda**, en `/panel`:
+
+- Resumen: ventas y pedidos del mes, pedidos por preparar, ventas de los últimos 14 días y variantes con poco stock.
+- Pedidos: filtro por estado, búsqueda y avance de «Pagado» a «En preparación», «Enviado» y «Entregado». Al enviarlo, el cliente recibe un correo.
+- Productos, variantes, stock y fotos. Los cambios se ven en la tienda al momento.
+
+**Reglas que cuida el backend:**
+
+- Los precios y el stock siempre salen de la base de datos, nunca del navegador.
+- El pedido pasa a pagado solo cuando llega el aviso firmado de Stripe (webhook), y el stock baja en ese momento. Cada aviso se procesa una sola vez, aunque Stripe lo mande dos veces o dos lleguen juntos.
+- Si alguien compra las últimas unidades mientras otra persona paga, el stock queda en 0 (nunca negativo) y el panel lo muestra para reponer.
+- Límite de peticiones por persona: 5 intentos de inicio de sesión y 10 checkouts por minuto.
 
 ## Tecnologías
 
-| Parte      | Elección                                         |
-| ---------- | ------------------------------------------------ |
-| Web        | Next.js (App Router), TypeScript, Tailwind CSS   |
-| API        | NestJS, Prisma, PostgreSQL                       |
-| Pagos      | Stripe Checkout en modo prueba (no cobra dinero) |
-| Validación | zod                                              |
-| Tests      | Vitest                                           |
-| Monorepo   | npm workspaces: `apps/web` y `apps/api`          |
+| Parte      | Elección                                                                       |
+| ---------- | ------------------------------------------------------------------------------ |
+| Web        | Next.js 16 (App Router, Cache Components), TypeScript, Tailwind CSS 4, Zustand |
+| API        | NestJS 12, Prisma 7, PostgreSQL                                                |
+| Pagos      | Stripe Checkout en modo prueba (no cobra dinero)                               |
+| Validación | zod, en los formularios y en la API                                            |
+| Correo     | Resend o SMTP (Nodemailer)                                                     |
+| Tests      | Vitest                                                                         |
+| Monorepo   | npm workspaces: `apps/web` y `apps/api`                                        |
 
 ## Cómo correrlo en local
 
@@ -77,6 +100,13 @@ Rutas de la API del panel (todas piden el token de `POST /auth/login`):
 | `GET/POST /admin/products`, `GET/PATCH/DELETE /admin/products/:id`                                          | Productos, incluidos los inactivos                |
 | `POST /admin/products/:id/variants`, `PATCH/DELETE /admin/variants/:id`                                     | Variantes y stock                                 |
 | `POST /admin/products/:id/images`, `PUT /admin/products/:id/images/order`, `PATCH/DELETE /admin/images/:id` | Fotos (multipart, JPG, PNG o WebP de hasta 3 MB)  |
+
+## Decisiones técnicas
+
+- **Las fotos se guardan en PostgreSQL**, no en un servicio aparte: una tienda pequeña tiene pocas fotos, así no se pierden al volver a desplegar y no hay otra cuenta que mantener. La API las sirve con caché de un año (cada foto nueva tiene otro id) y el panel las achica en el navegador antes de subirlas.
+- **El catálogo se guarda en caché en la web** (`"use cache"` con la etiqueta `catalogo`) y el panel la invalida en cada cambio, así la tienda carga rápido y no muestra datos viejos.
+- **El pedido guarda el nombre y el precio de cada producto** al momento de la compra: si después cambia el producto, el pedido sigue diciendo lo que se pagó. Por eso lo que ya tiene pedidos no se borra, se desactiva.
+- **La sesión del panel** es el token de la API en una cookie `httpOnly`: el navegador no puede leerlo y las páginas del panel llaman a la API desde el servidor de Next.
 
 ## Comandos
 

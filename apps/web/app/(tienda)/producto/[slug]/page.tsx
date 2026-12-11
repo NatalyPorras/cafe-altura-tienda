@@ -9,7 +9,8 @@ import { FotoProducto } from "@/components/producto/foto-producto";
 import { urlImagen, type Producto } from "@/lib/api";
 import { producto as obtenerProducto } from "@/lib/catalogo";
 import { origen, precioCorto } from "@/lib/formato";
-import { ENVIO_GRATIS_DESDE, TIENDA } from "@/lib/tienda";
+import { OPEN_GRAPH } from "@/lib/metadatos";
+import { ENVIO_GRATIS_DESDE, TIENDA, URL_SITIO } from "@/lib/tienda";
 
 export async function generateMetadata({
   params,
@@ -17,22 +18,23 @@ export async function generateMetadata({
   const { slug } = await params;
   const producto = await obtenerProducto(slug).catch(() => null);
   if (!producto) return { title: "Producto no encontrado" };
-  const descripcion = [producto.notes, producto.origin, producto.description]
+  const completa = [producto.notes, producto.origin, producto.description]
     .filter(Boolean)
-    .join(". ")
-    .slice(0, 160);
+    .join(". ");
+  const descripcion = recortar(completa, 160);
   const ruta = `/producto/${producto.slug}`;
   return {
     title: producto.name,
     description: descripcion,
     alternates: { canonical: ruta },
     openGraph: {
+      ...OPEN_GRAPH,
       url: ruta,
       title: `${producto.name} · ${TIENDA.nombre}`,
       description: descripcion,
       images: producto.images[0]
         ? [{ url: urlImagen(producto.images[0]), alt: producto.images[0].alt }]
-        : undefined,
+        : OPEN_GRAPH.images,
     },
   };
 }
@@ -65,6 +67,11 @@ async function Detalle({ slug }: { slug: string }) {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        // Datos del producto para buscadores (precio y stock en los resultados).
+        dangerouslySetInnerHTML={{ __html: datosEstructurados(producto) }}
+      />
       <nav aria-label="Ruta" className="text-sm">
         <Link
           href={`/tienda?categoria=${producto.category.slug}`}
@@ -159,4 +166,38 @@ function Cargando() {
       </div>
     </div>
   );
+}
+
+/** Schema.org Product: el precio va en soles, desde la variante más barata. */
+function datosEstructurados(producto: Producto) {
+  const precios = producto.variants.map((v) => v.priceCents / 100);
+  const datos = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: producto.name,
+    description: producto.description,
+    category: producto.category.name,
+    image: producto.images.map((imagen) => urlImagen(imagen)),
+    brand: { "@type": "Brand", name: TIENDA.nombre },
+    url: `${URL_SITIO}/producto/${producto.slug}`,
+    offers: {
+      "@type": "AggregateOffer",
+      priceCurrency: "PEN",
+      lowPrice: Math.min(...precios).toFixed(2),
+      highPrice: Math.max(...precios).toFixed(2),
+      offerCount: producto.variants.length,
+      availability: producto.variants.some((v) => v.stock > 0)
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
+    },
+  };
+  // Sin "<" crudo: así el texto nunca puede cerrar la etiqueta <script>.
+  return JSON.stringify(datos).replace(/</g, "\\u003c");
+}
+
+/** Corta el texto sin partir palabras, para la descripción de buscadores. */
+function recortar(texto: string, maximo: number) {
+  if (texto.length <= maximo) return texto;
+  const corte = texto.slice(0, maximo - 1);
+  return `${corte.slice(0, corte.lastIndexOf(" ")).replace(/[.,;:·\s]+$/, "")}…`;
 }

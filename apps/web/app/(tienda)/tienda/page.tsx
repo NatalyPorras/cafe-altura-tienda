@@ -1,5 +1,6 @@
 import { Search, X } from "lucide-react";
 import type { Metadata } from "next";
+import { OPEN_GRAPH } from "@/lib/metadatos";
 import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   description:
     "Café peruano de especialidad en grano y molido, y accesorios para prepararlo en casa. Envío a todo el Perú.",
   alternates: { canonical: "/tienda" },
-  openGraph: { url: "/tienda" },
+  openGraph: { ...OPEN_GRAPH, url: "/tienda" },
 };
 
 const texto = (valor: string | string[] | undefined) =>
@@ -150,6 +151,7 @@ async function Catalogo({ categoria, q }: { categoria?: string; q?: string }) {
               key={producto.id}
               producto={producto}
               prioridad={i < 4}
+              nivel={2}
             />
           ))}
         </div>

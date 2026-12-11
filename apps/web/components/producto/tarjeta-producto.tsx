@@ -6,10 +6,14 @@ import { FotoProducto } from "./foto-producto";
 export function TarjetaProducto({
   producto,
   prioridad = false,
+  nivel = 3,
 }: {
   producto: ProductoResumen;
   prioridad?: boolean;
+  /** Nivel del título: 2 en el catálogo, 3 bajo una sección de la portada. */
+  nivel?: 2 | 3;
 }) {
+  const Titulo = nivel === 2 ? "h2" : "h3";
   const rango = producto.priceFromCents !== producto.priceToCents;
   return (
     <article className="group relative flex flex-col">
@@ -31,14 +35,14 @@ export function TarjetaProducto({
         <p className="text-xs font-medium text-muted-foreground">
           {producto.origin ? origen(producto.origin) : producto.category.name}
         </p>
-        <h3 className="mt-0.5 font-heading text-lg leading-snug font-semibold">
+        <Titulo className="mt-0.5 font-heading text-lg leading-snug font-semibold">
           <Link
             href={`/producto/${producto.slug}`}
             className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none after:focus-visible:ring-3 after:focus-visible:ring-ring/50"
           >
             {producto.name}
           </Link>
-        </h3>
+        </Titulo>
         {producto.notes && (
           <p className="mt-1 text-sm text-muted-foreground">{producto.notes}</p>
         )}
