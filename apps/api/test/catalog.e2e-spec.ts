@@ -173,6 +173,7 @@ describe("Catálogo (e2e)", () => {
     const image = await prisma.productImage.create({
       data: {
         productId: product.id,
+        position: 1,
         alt: "Molino manual",
         contentType: "image/png",
         width: 1,
@@ -187,9 +188,13 @@ describe("Catálogo (e2e)", () => {
     expect(Buffer.compare(response.body as Buffer, Buffer.from(png))).toBe(0);
 
     const body = bodyOf<Detalle>(await api().get("/products/molino-manual"));
-    expect(body.images).toEqual([
-      { url: `/images/${image.id}`, alt: "Molino manual", width: 1, height: 1 },
-    ]);
+    // Primero la foto del seed (si está en prisma/fotos) y luego la nueva.
+    expect(body.images.at(-1)).toEqual({
+      url: `/images/${image.id}`,
+      alt: "Molino manual",
+      width: 1,
+      height: 1,
+    });
   });
 
   it("GET /images/:id responde 404 o 400 según el id", async () => {

@@ -31,6 +31,8 @@ npm run db:seed       # carga productos, variantes, pedidos y el usuario de prue
 npm run dev           # API en http://localhost:4000 y web en http://localhost:3000
 ```
 
+Las fotos de los productos son de [Pexels](https://www.pexels.com/license/) (uso libre) y están en `apps/api/prisma/fotos`. El seed las carga en la base de datos; para volver a descargarlas: `node apps/api/scripts/descargar-fotos.mjs`.
+
 El seed crea el usuario `admin@cafealtura.pe` con la contraseña de `SEED_PASSWORD` (por defecto `altura-demo-2026`).
 
 ## Pagos de prueba

@@ -59,7 +59,8 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     origin: "Chanchamayo, Junín · 1 500 m",
     notes: "Chocolate, nuez y panela",
     featured: true,
-    photoAlt: "Granos de café tostado en una bolsa de papel kraft",
+    photoAlt:
+      "Granos de café tostado en bolsas de papel kraft, vistos desde arriba",
     variants: [
       { name: "250 g", sku: "CA-CHA-250", priceCents: 3800, stock: 40 },
       { name: "500 g", sku: "CA-CHA-500", priceCents: 6800, stock: 25 },
@@ -74,7 +75,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     origin: "Villa Rica, Pasco · 1 700 m",
     notes: "Panela, frutos rojos y cacao",
     featured: true,
-    photoAlt: "Puñado de granos de café tostado sobre una mesa de madera",
+    photoAlt: "Dos manos sostienen un puñado de granos de café tostado",
     variants: [
       { name: "250 g", sku: "CA-VRH-250", priceCents: 4500, stock: 18 },
       { name: "500 g", sku: "CA-VRH-500", priceCents: 8200, stock: 10 },
@@ -89,7 +90,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     origin: "La Convención, Cusco · 1 900 m",
     notes: "Jazmín, durazno y miel",
     featured: true,
-    photoAlt: "Granos de café de tueste claro en un frasco de vidrio",
+    photoAlt: "Frasco de vidrio lleno de granos de café tostado",
     variants: [
       { name: "250 g", sku: "CA-QGE-250", priceCents: 7900, stock: 4 },
     ],
@@ -102,7 +103,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
       "De la ceja de selva amazonense: acidez brillante, cuerpo medio y un final largo que recuerda al caramelo. Tostado medio.",
     origin: "Rodríguez de Mendoza, Amazonas · 1 800 m",
     notes: "Naranja, caramelo y chocolate con leche",
-    photoAlt: "Granos de café tostado en una cuchara de madera",
+    photoAlt: "Cuchara de madera con granos de café tostado sobre una mesa",
     variants: [
       { name: "250 g", sku: "CA-RDM-250", priceCents: 4200, stock: 22 },
       { name: "500 g", sku: "CA-RDM-500", priceCents: 7600, stock: 12 },
@@ -116,7 +117,8 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
       "Café lavado de los valles de Puno, secado al sol en camas altas. Tostado claro, taza limpia y delicada.",
     origin: "Sandia, Puno · 1 750 m",
     notes: "Flores blancas, limón y miel de caña",
-    photoAlt: "Taza de café filtrado junto a granos de café",
+    photoAlt:
+      "Taza de café negro junto a granos de café sobre una mesa de madera",
     variants: [
       { name: "250 g", sku: "CA-SAN-250", priceCents: 4800, stock: 0 },
       { name: "500 g", sku: "CA-SAN-500", priceCents: 8800, stock: 6 },
@@ -131,7 +133,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     origin: "Jaén, Cajamarca · 1 600 m",
     notes: "Chocolate amargo, almendra y pasas",
     featured: true,
-    photoAlt: "Café recién molido en un molino manual",
+    photoAlt: "Café recién molido en un portafiltro",
     variants: ground(
       "JAE",
       { "250": 3600, "500": 6400 },
@@ -146,7 +148,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
       "Mezcla de cafés de Junín y Cajamarca pensada para espresso: crema densa y un sabor que se sostiene con leche. Tostado medio oscuro.",
     origin: "Junín y Cajamarca",
     notes: "Cacao, caramelo y avellana",
-    photoAlt: "Espresso recién servido en una taza pequeña",
+    photoAlt: "Espresso en una taza pequeña sobre un fondo terracota",
     variants: [
       {
         name: "250 g · Fino (espresso)",
@@ -170,7 +172,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
       "Descafeinado con agua, sin químicos: todo el sabor del Chanchamayo para la taza de la noche.",
     origin: "Chanchamayo, Junín · 1 500 m",
     notes: "Cacao, nuez y vainilla",
-    photoAlt: "Taza de café con leche sobre una mesa",
+    photoAlt: "Café con leche en una taza verde sobre una mesa de madera",
     variants: [
       {
         name: "250 g · Medio (filtrado)",
@@ -192,7 +194,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     category: "accesorios",
     description:
       "Jarra de vidrio de borosilicato y filtro de acero inoxidable. Prepara de 2 a 3 tazas en 4 minutos, sin papel.",
-    photoAlt: "Prensa francesa de vidrio con café",
+    photoAlt: "Prensa francesa de vidrio con café sobre una mesa de madera",
     variants: [
       { name: "600 ml", sku: "CA-ACC-PRE-600", priceCents: 8900, stock: 9 },
     ],
@@ -202,8 +204,8 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     name: "Gotero de cerámica",
     category: "accesorios",
     description:
-      "Gotero cónico para filtros de papel n.° 2. La cerámica guarda el calor y la extracción sale pareja. De 1 a 4 tazas.",
-    photoAlt: "Gotero de café sobre una jarra de vidrio",
+      "Gotero cónico para filtros de papel n.º 2. La cerámica guarda el calor y la extracción sale pareja. De 1 a 4 tazas.",
+    photoAlt: "Gotero de cerámica preparando café sobre una balanza",
     variants: [
       { name: "Blanco", sku: "CA-ACC-GOT-B", priceCents: 7500, stock: 7 },
       { name: "Negro", sku: "CA-ACC-GOT-N", priceCents: 7500, stock: 5 },
@@ -215,7 +217,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     category: "accesorios",
     description:
       "Regulas el grosor con una perilla, de espresso a prensa francesa. Muelas cerámicas que no calientan el café. Capacidad de 30 g.",
-    photoAlt: "Molino de café manual con granos",
+    photoAlt: "Molino manual abierto con granos de café tostado",
     variants: [
       { name: "Único", sku: "CA-ACC-MOL", priceCents: 12900, stock: 3 },
     ],
@@ -226,7 +228,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     category: "accesorios",
     description:
       "Hecha y pintada a mano por ceramistas de Piura. 300 ml, apta para microondas y lavavajillas.",
-    photoAlt: "Taza de cerámica artesanal con café",
+    photoAlt: "Taza de cerámica rústica sobre una pila de libros",
     variants: [
       { name: "Terracota", sku: "CA-ACC-TAZ-T", priceCents: 3500, stock: 16 },
       { name: "Verde olivo", sku: "CA-ACC-TAZ-V", priceCents: 3500, stock: 11 },
@@ -234,11 +236,11 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
   },
   {
     slug: "filtros-de-papel",
-    name: "Filtros de papel n.° 2 (100 unidades)",
+    name: "Filtros de papel n.º 2 (100 unidades)",
     category: "accesorios",
     description:
       "Filtros sin blanquear para gotero cónico. Enjuágalos con agua caliente antes de usarlos y no dejan sabor a papel.",
-    photoAlt: "Filtro de papel con café molido en un gotero",
+    photoAlt: "Filtro de papel con café molido dentro de un gotero",
     variants: [
       { name: "100 unidades", sku: "CA-ACC-FIL", priceCents: 1800, stock: 2 },
     ],
