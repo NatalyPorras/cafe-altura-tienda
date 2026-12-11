@@ -1,4 +1,4 @@
-import { matchesSearch, normalize } from "./search.js";
+import { matchesSearch, normalize, slugify } from "./search.js";
 
 describe("búsqueda del catálogo", () => {
   it("ignora tildes, mayúsculas y espacios de más", () => {
@@ -25,5 +25,15 @@ describe("búsqueda del catálogo", () => {
     expect(matchesSearch("nuez", [null, undefined, "Chocolate y nuez"])).toBe(
       true,
     );
+  });
+});
+
+describe("slugify", () => {
+  it("quita tildes, signos y espacios de más", () => {
+    expect(slugify("  Café de Jaén · 250 g ")).toBe("cafe-de-jaen-250-g");
+    expect(slugify("Filtros de papel n.º 2 (100 unidades)")).toBe(
+      "filtros-de-papel-n-2-100-unidades",
+    );
+    expect(slugify("¡¡!!")).toBe("");
   });
 });

@@ -22,3 +22,12 @@ export function matchesSearch(
   const haystack = normalize(texts.filter(Boolean).join(" "));
   return words.every((word) => haystack.includes(word));
 }
+
+/** La dirección de un producto a partir de su nombre: "Jaén 250 g" → "jaen-250-g". */
+export function slugify(text: string) {
+  return normalize(text)
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80)
+    .replace(/-+$/, "");
+}

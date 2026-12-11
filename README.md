@@ -33,7 +33,7 @@ npm run dev           # API en http://localhost:4000 y web en http://localhost:3
 
 Las fotos de los productos son de [Pexels](https://www.pexels.com/license/) (uso libre) y están en `apps/api/prisma/fotos`. El seed las carga en la base de datos; para volver a descargarlas: `node apps/api/scripts/descargar-fotos.mjs`.
 
-El seed crea el usuario `admin@cafealtura.pe` con la contraseña de `SEED_PASSWORD` (por defecto `altura-demo-2026`).
+El seed crea el usuario `admin@cafealtura.pe` con la contraseña de `SEED_PASSWORD` (por defecto `altura-demo-2026`). Con él se entra al panel en `/panel`.
 
 ## Pagos de prueba
 
@@ -58,6 +58,25 @@ stripe listen --forward-to localhost:4000/webhooks/stripe
 ```
 
 El comando imprime un secreto `whsec_...`: va en `STRIPE_WEBHOOK_SECRET`. Sin proveedor de correo configurado, el correo del pedido se muestra en la consola de la API.
+
+## Panel de administración
+
+En `/panel`, con la cuenta de prueba:
+
+- **Resumen:** ventas y pedidos del mes, pedidos por preparar, ventas de los últimos 14 días y variantes con poco stock (5 unidades o menos).
+- **Pedidos:** lista con filtro por estado y búsqueda por número, nombre o correo. Un pedido pagado avanza de «Pagado» a «En preparación», «Enviado» y «Entregado»; al marcarlo como enviado, el cliente recibe un correo. Los pedidos sin pagar o cancelados los maneja Stripe y no se pueden cambiar desde el panel.
+- **Productos:** crear y editar productos, variantes (precio, stock y SKU) y fotos. Las fotos se achican en el navegador antes de subirse y se guardan en la base de datos. Lo que ya tiene pedidos no se borra: se desactiva para sacarlo de la tienda. Cada cambio actualiza la tienda al momento.
+
+Rutas de la API del panel (todas piden el token de `POST /auth/login`):
+
+| Ruta                                                                                                        | Qué hace                                          |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `GET /orders`, `GET /orders/:id`                                                                            | Pedidos con filtro por estado, búsqueda y páginas |
+| `PATCH /orders/:id/status`                                                                                  | Cambia el estado de un pedido pagado              |
+| `GET /dashboard/summary`                                                                                    | Resumen del panel                                 |
+| `GET/POST /admin/products`, `GET/PATCH/DELETE /admin/products/:id`                                          | Productos, incluidos los inactivos                |
+| `POST /admin/products/:id/variants`, `PATCH/DELETE /admin/variants/:id`                                     | Variantes y stock                                 |
+| `POST /admin/products/:id/images`, `PUT /admin/products/:id/images/order`, `PATCH/DELETE /admin/images/:id` | Fotos (multipart, JPG, PNG o WebP de hasta 3 MB)  |
 
 ## Comandos
 

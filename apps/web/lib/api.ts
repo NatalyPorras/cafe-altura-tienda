@@ -101,7 +101,13 @@ export async function pedir<T>(ruta: string, init?: RequestInit): Promise<T> {
   try {
     respuesta = await fetch(`${API_URL}${ruta}`, {
       ...init,
-      headers: { "Content-Type": "application/json", ...init?.headers },
+      headers: {
+        // Con FormData (fotos), fetch pone el multipart con su separador.
+        ...(init?.body instanceof FormData
+          ? {}
+          : { "Content-Type": "application/json" }),
+        ...init?.headers,
+      },
     });
   } catch {
     throw new ErrorApi(

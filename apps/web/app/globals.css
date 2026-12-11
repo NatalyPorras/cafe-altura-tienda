@@ -55,6 +55,8 @@
   --accent-foreground: oklch(0.23 0.025 45);
   --cereza: oklch(0.52 0.16 30);
   --cereza-foreground: oklch(0.98 0.008 85);
+  /* Barras del gráfico del panel: el verde de la marca, más claro y vivo para leerse como dato. */
+  --grafico: oklch(0.52 0.11 158);
   --destructive: oklch(0.52 0.19 27);
   --border: oklch(0.885 0.015 78);
   --input: oklch(0.82 0.02 72);

@@ -8,6 +8,9 @@ loadEnvConfig(path.resolve(process.cwd(), "../.."));
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Las fotos del panel se achican en el navegador antes de subirlas; este
+  // margen alcanza para una foto de hasta 3 MB.
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   turbopack: {
     rules: {
       "*.css": {

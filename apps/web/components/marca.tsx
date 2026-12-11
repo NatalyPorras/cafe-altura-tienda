@@ -25,10 +25,10 @@ export function Logo({ className }: { className?: string }) {
   );
 }
 
-export function Marca() {
+export function Marca({ href = "/" }: { href?: string }) {
   return (
     <Link
-      href="/"
+      href={href}
       className="flex min-h-11 items-center gap-2 rounded-lg text-primary"
     >
       <Logo className="size-8" />

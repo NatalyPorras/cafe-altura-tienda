@@ -1,4 +1,8 @@
-import { type OrderForEmail, orderPaidEmail } from "./order-emails.js";
+import {
+  type OrderForEmail,
+  orderPaidEmail,
+  orderShippedEmail,
+} from "./order-emails.js";
 
 const order: OrderForEmail = {
   id: "0193b3a4-7f3e-7000-8000-000000000001",
@@ -64,5 +68,17 @@ describe("correo de pedido pagado", () => {
   it("escapa el HTML que venga en los datos del cliente", () => {
     expect(mail.html).not.toContain("<b>Ramos</b>");
     expect(mail.html).toContain("Hola, Lucía.");
+  });
+});
+
+describe("correo de pedido enviado", () => {
+  const mail = orderShippedEmail(order, "https://cafealtura.example");
+
+  it("avisa que va en camino y a qué dirección", () => {
+    expect(mail.to).toBe("lucia@example.com");
+    expect(mail.subject).toBe("Tu pedido 1017 de Café Altura va en camino");
+    expect(mail.text).toContain("Hola, Lucía:");
+    expect(mail.text).toContain("Av. Arequipa 1234, dpto. 502, Miraflores");
+    expect(mail.html).toContain("pedido 1017");
   });
 });

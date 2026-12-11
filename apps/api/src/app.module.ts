@@ -3,6 +3,12 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { APP_GUARD } from "@nestjs/core";
 import { JwtModule } from "@nestjs/jwt";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import { DashboardController } from "./admin/dashboard.controller.js";
+import { DashboardService } from "./admin/dashboard.service.js";
+import { OrdersController } from "./admin/orders.controller.js";
+import { OrdersService } from "./admin/orders.service.js";
+import { ProductsAdminController } from "./admin/products.controller.js";
+import { ProductsAdminService } from "./admin/products.service.js";
 import { AuthController, AuthService } from "./auth/auth.controller.js";
 import { AuthGuard } from "./auth/auth.guard.js";
 import { CatalogController } from "./catalog/catalog.controller.js";
@@ -45,6 +51,9 @@ import { PrismaModule } from "./prisma/prisma.module.js";
     AuthController,
     CatalogController,
     CheckoutController,
+    OrdersController,
+    ProductsAdminController,
+    DashboardController,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
@@ -55,6 +64,9 @@ import { PrismaModule } from "./prisma/prisma.module.js";
     StripeService,
     StripeWebhookService,
     MailService,
+    OrdersService,
+    ProductsAdminService,
+    DashboardService,
   ],
 })
 export class AppModule {}
