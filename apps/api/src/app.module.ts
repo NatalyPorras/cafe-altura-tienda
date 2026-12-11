@@ -1,7 +1,12 @@
 import { Module } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
+import { ConfigModule, ConfigService } from "@nestjs/config";
 import { APP_GUARD } from "@nestjs/core";
+import { JwtModule } from "@nestjs/jwt";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import { AuthController, AuthService } from "./auth/auth.controller.js";
+import { AuthGuard } from "./auth/auth.guard.js";
+import { CatalogController } from "./catalog/catalog.controller.js";
+import { CatalogService } from "./catalog/catalog.service.js";
 import { HealthController } from "./health/health.controller.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
 
@@ -13,7 +18,15 @@ import { PrismaModule } from "./prisma/prisma.module.js";
       envFilePath: [".env", "../../.env"],
     }),
     PrismaModule,
-    // 120 peticiones por minuto por IP; el login y el checkout tendrán
+    JwtModule.registerAsync({
+      global: true,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        secret: config.getOrThrow<string>("JWT_SECRET"),
+        signOptions: { expiresIn: "12h" },
+      }),
+    }),
+    // 120 peticiones por minuto por IP; el login y el checkout tienen
     // límites menores. En los tests no se limita.
     ThrottlerModule.forRoot({
       throttlers: [{ ttl: 60_000, limit: 120 }],
@@ -22,7 +35,12 @@ import { PrismaModule } from "./prisma/prisma.module.js";
         "Hiciste demasiados intentos. Espera un minuto y vuelve a probar.",
     }),
   ],
-  controllers: [HealthController],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  controllers: [HealthController, AuthController, CatalogController],
+  providers: [
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: AuthGuard },
+    AuthService,
+    CatalogService,
+  ],
 })
 export class AppModule {}

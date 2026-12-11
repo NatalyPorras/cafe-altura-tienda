@@ -35,10 +35,11 @@ El seed crea el usuario `admin@cafealtura.pe` con la contraseña de `SEED_PASSWO
 
 ## Comandos
 
-| Comando             | Qué hace                                        |
-| ------------------- | ----------------------------------------------- |
-| `npm run dev`       | API y web en modo desarrollo                    |
-| `npm test`          | Tests unitarios                                 |
-| `npm run lint`      | ESLint en la web y la API                       |
-| `npm run typecheck` | Revisa los tipos de TypeScript                  |
-| `npm run db:reset`  | Borra la base local y vuelve a cargar los datos |
+| Comando             | Qué hace                                                   |
+| ------------------- | ---------------------------------------------------------- |
+| `npm run dev`       | API y web en modo desarrollo                               |
+| `npm test`          | Tests unitarios                                            |
+| `npm run test:e2e`  | Tests contra la base local (recargan los datos de ejemplo) |
+| `npm run lint`      | ESLint en la web y la API                                  |
+| `npm run typecheck` | Revisa los tipos de TypeScript                             |
+| `npm run db:reset`  | Borra la base local y vuelve a cargar los datos            |
