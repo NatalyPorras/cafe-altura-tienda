@@ -33,6 +33,30 @@ npm run dev           # API en http://localhost:4000 y web en http://localhost:3
 
 El seed crea el usuario `admin@cafealtura.pe` con la contraseña de `SEED_PASSWORD` (por defecto `altura-demo-2026`).
 
+## Pagos de prueba
+
+Los pagos usan Stripe en **modo prueba: no se cobra dinero real**. Para comprar, usa la tarjeta de prueba de Stripe:
+
+| Dato   | Valor                        |
+| ------ | ---------------------------- |
+| Número | `4242 4242 4242 4242`        |
+| Vence  | cualquier fecha futura       |
+| CVC    | cualquier número de 3 cifras |
+
+Cómo funciona el pago:
+
+1. `POST /checkout` recalcula los precios con la base de datos (nunca usa los del navegador), revisa el stock, crea el pedido como pendiente y abre una sesión de Stripe Checkout.
+2. Stripe avisa a `POST /webhooks/stripe` cuando se paga. La API verifica la firma, marca el pedido como pagado, baja el stock y envía el correo con el resumen.
+3. Cada aviso se guarda con su id, así un aviso repetido no baja el stock dos veces. Si la sesión de pago vence sin pagarse, el pedido se cancela.
+
+Para probarlo en local, crea una cuenta de Stripe, copia la clave secreta de prueba (`sk_test_...`) en `STRIPE_SECRET_KEY` y reenvía los avisos con la [CLI de Stripe](https://docs.stripe.com/stripe-cli):
+
+```bash
+stripe listen --forward-to localhost:4000/webhooks/stripe
+```
+
+El comando imprime un secreto `whsec_...`: va en `STRIPE_WEBHOOK_SECRET`. Sin proveedor de correo configurado, el correo del pedido se muestra en la consola de la API.
+
 ## Comandos
 
 | Comando             | Qué hace                                                   |

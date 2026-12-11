@@ -4,7 +4,10 @@ import { AppModule } from "./app.module.js";
 import { configureApp } from "./setup.js";
 
 async function bootstrap() {
-  const app = configureApp(await NestFactory.create(AppModule));
+  // rawBody: el webhook de Stripe verifica la firma con el cuerpo original.
+  const app = configureApp(
+    await NestFactory.create(AppModule, { rawBody: true }),
+  );
   const config = app.get(ConfigService);
 
   // API_PORT en local; PORT lo pone el hosting.

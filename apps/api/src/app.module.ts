@@ -7,7 +7,12 @@ import { AuthController, AuthService } from "./auth/auth.controller.js";
 import { AuthGuard } from "./auth/auth.guard.js";
 import { CatalogController } from "./catalog/catalog.controller.js";
 import { CatalogService } from "./catalog/catalog.service.js";
+import { CheckoutController } from "./checkout/checkout.controller.js";
+import { CheckoutService } from "./checkout/checkout.service.js";
+import { StripeService } from "./checkout/stripe.service.js";
+import { StripeWebhookService } from "./checkout/stripe-webhook.service.js";
 import { HealthController } from "./health/health.controller.js";
+import { MailService } from "./mail/mail.service.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
 
 @Module({
@@ -35,12 +40,21 @@ import { PrismaModule } from "./prisma/prisma.module.js";
         "Hiciste demasiados intentos. Espera un minuto y vuelve a probar.",
     }),
   ],
-  controllers: [HealthController, AuthController, CatalogController],
+  controllers: [
+    HealthController,
+    AuthController,
+    CatalogController,
+    CheckoutController,
+  ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: AuthGuard },
     AuthService,
     CatalogService,
+    CheckoutService,
+    StripeService,
+    StripeWebhookService,
+    MailService,
   ],
 })
 export class AppModule {}
