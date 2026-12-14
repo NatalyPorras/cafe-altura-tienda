@@ -26,6 +26,10 @@ export class StripeService {
       config.get<string>("STRIPE_WEBHOOK_SECRET") || undefined;
   }
 
+  get configured() {
+    return this.client !== undefined;
+  }
+
   /** Antes de crear el pedido: sin clave, no se puede cobrar. */
   assertConfigured() {
     if (!this.client) throw new ServiceUnavailableException(NOT_CONFIGURED);

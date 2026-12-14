@@ -58,7 +58,7 @@ export default function PaginaPedidos({
     <PaginaPanel>
       <Encabezado
         titulo="Pedidos"
-        descripcion="Los pedidos pasan a «Pagado» cuando Stripe confirma el pago."
+        descripcion="Los pedidos pasan a «Pagado» cuando se confirma el pago."
       />
       <Suspense fallback={<EsqueletoPagina />}>
         {searchParams.then((params) => (

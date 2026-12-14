@@ -1,6 +1,6 @@
 # Café Altura · Tienda en línea
 
-Tienda en línea de una tostadora de café peruano de especialidad: catálogo con filtros y búsqueda, carrito que se guarda, pago con Stripe en modo prueba y un panel para manejar pedidos, productos y stock. Café Altura es una marca inventada y **no se cobra dinero real**.
+Tienda en línea de una tostadora de café peruano de especialidad: catálogo con filtros y búsqueda, carrito que se guarda, pagos de prueba (Stripe o simulado) y un panel para manejar pedidos, productos y stock. Café Altura es una marca inventada y **no se cobra dinero real**.
 
 ## Demo
 
@@ -12,9 +12,9 @@ Tienda en línea de una tostadora de café peruano de especialidad: catálogo co
 | --------------------- | ------------------ | ----------------------------------------- |
 | `admin@cafealtura.pe` | `altura-demo-2026` | Todo el panel: pedidos, productos, ventas |
 
-**El pago todavía no está conectado en la demo publicada:** puedes llenar el carrito y los datos de envío, pero al pagar la tienda avisa que los pagos no están configurados. El código del pago con Stripe está completo y cubierto por tests con Stripe simulado (firma del aviso, avisos repetidos y stock); para activarlo faltan las claves de prueba. Ver [Pagos de prueba](#pagos-de-prueba).
+**Puedes comprar de principio a fin:** la demo usa un pago simulado que no pide tarjeta. Al confirmarlo, el pedido pasa a «Pagado», baja el stock y aparece en el panel. El panel es público, así que no pongas datos reales: el formulario tiene un botón que lo llena con datos de ejemplo. El pago con Stripe también está en el código, cubierto por tests con Stripe simulado; se activa al poner sus claves. Ver [Pagos de prueba](#pagos-de-prueba).
 
-Los datos vuelven a los de ejemplo cada madrugada (4:00, hora de Lima), así que puedes cambiar precios y mover pedidos sin miedo. La API corre en un plan gratis: si se durmió, la primera carga puede tardar unos segundos.
+Los datos vuelven a los de ejemplo cada madrugada (4:00, hora de Lima), así que puedes comprar, cambiar precios y mover pedidos sin miedo. La API corre en un plan gratis: si se durmió, la primera carga puede tardar unos segundos.
 
 Los correos salen por Resend sin dominio propio, así que solo llegan al correo de la cuenta de Resend. A cualquier otro correo, el aviso no llega.
 
@@ -33,7 +33,7 @@ Los correos salen por Resend sin dominio propio, así que solo llegan al correo 
 - Catálogo por categoría (café en grano, café molido, accesorios) con búsqueda que ignora tildes y mayúsculas.
 - Cada producto tiene sus variantes (peso y molido, o color y tamaño) con su precio y su stock; avisa cuando quedan pocas unidades.
 - Carrito que se guarda en el navegador y se sincroniza entre pestañas, con el envío gratis a la vista desde S/ 150.
-- Pago en Stripe Checkout, en soles y en español. Al volver, la página del pedido espera la confirmación del pago y llega un correo con el resumen.
+- Pago en Stripe Checkout, en soles y en español, o en una página de pago simulado si no hay clave de Stripe. Al volver, la página del pedido espera la confirmación del pago y llega un correo con el resumen.
 
 **Para la tienda**, en `/panel`:
 
@@ -44,7 +44,7 @@ Los correos salen por Resend sin dominio propio, así que solo llegan al correo 
 **Reglas que cuida el backend:**
 
 - Los precios y el stock siempre salen de la base de datos, nunca del navegador.
-- El pedido pasa a pagado solo cuando llega el aviso firmado de Stripe (webhook), y el stock baja en ese momento. Cada aviso se procesa una sola vez, aunque Stripe lo mande dos veces o dos lleguen juntos.
+- Con Stripe, el pedido pasa a pagado solo cuando llega su aviso firmado (webhook), y el stock baja en ese momento. Cada aviso se procesa una sola vez, aunque Stripe lo mande dos veces o dos lleguen juntos.
 - Si alguien compra las últimas unidades mientras otra persona paga, el stock queda en 0 (nunca negativo) y el panel lo muestra para reponer.
 - Límite de peticiones por persona: 5 intentos de inicio de sesión y 10 checkouts por minuto.
 
@@ -54,7 +54,7 @@ Los correos salen por Resend sin dominio propio, así que solo llegan al correo 
 | ---------- | ------------------------------------------------------------------------------ |
 | Web        | Next.js 16 (App Router, Cache Components), TypeScript, Tailwind CSS 4, Zustand |
 | API        | NestJS 12, Prisma 7, PostgreSQL                                                |
-| Pagos      | Stripe Checkout en modo prueba (no cobra dinero)                               |
+| Pagos      | Stripe Checkout en modo prueba, o pago simulado (no cobran dinero)             |
 | Validación | zod, en los formularios y en la API                                            |
 | Correo     | Resend o SMTP (Nodemailer)                                                     |
 | Tests      | Vitest                                                                         |
@@ -84,7 +84,15 @@ El seed crea el usuario `admin@cafealtura.pe` con la contraseña de `SEED_PASSWO
 
 ## Pagos de prueba
 
-Los pagos usan Stripe en **modo prueba: no se cobra dinero real**. Para comprar, usa la tarjeta de prueba de Stripe:
+Hay dos formas de pagar y **ninguna cobra dinero real**. `GET /checkout/mode` dice cuál está activa.
+
+### Pago simulado
+
+Es el que usa la demo. Se activa con `DEMO_PAYMENTS=true` y solo si no hay `STRIPE_SECRET_KEY`: con clave, siempre manda Stripe. En lugar de ir a Stripe, la compra pasa por `/pago-demo`, que muestra el pedido y un botón para confirmarlo, sin pedir tarjeta. Al confirmarlo corre el mismo código que con Stripe: marca el pedido como pagado una sola vez, baja el stock y envía el correo. No sirve para una tienda real.
+
+### Stripe en modo prueba
+
+Para comprar, usa la tarjeta de prueba de Stripe:
 
 | Dato   | Valor                        |
 | ------ | ---------------------------- |
@@ -111,7 +119,7 @@ El comando imprime un secreto `whsec_...`: va en `STRIPE_WEBHOOK_SECRET`. Sin pr
 En `/panel`, con la cuenta de prueba:
 
 - **Resumen:** ventas y pedidos del mes, pedidos por preparar, ventas de los últimos 14 días y variantes con poco stock (5 unidades o menos).
-- **Pedidos:** lista con filtro por estado y búsqueda por número, nombre o correo. Un pedido pagado avanza de «Pagado» a «En preparación», «Enviado» y «Entregado»; al marcarlo como enviado, el cliente recibe un correo. Los pedidos sin pagar o cancelados los maneja Stripe y no se pueden cambiar desde el panel.
+- **Pedidos:** lista con filtro por estado y búsqueda por número, nombre o correo. Un pedido pagado avanza de «Pagado» a «En preparación», «Enviado» y «Entregado»; al marcarlo como enviado, el cliente recibe un correo. Los pedidos sin pagar o cancelados no se pueden cambiar desde el panel.
 - **Productos:** crear y editar productos, variantes (precio, stock y SKU) y fotos. Las fotos se achican en el navegador antes de subirse y se guardan en la base de datos. Lo que ya tiene pedidos no se borra: se desactiva para sacarlo de la tienda. Cada cambio actualiza la tienda al momento.
 
 Rutas de la API del panel (todas piden el token de `POST /auth/login`):
@@ -135,6 +143,7 @@ Rutas de la API del panel (todas piden el token de `POST /auth/login`):
 | `JWT_SECRET`                              | Una cadena larga y aleatoria (ver `.env.example`)                                                                  |
 | `WEB_URL`                                 | La dirección de la web en Vercel                                                                                   |
 | `DEMO_RESET`                              | `true`: carga los datos de ejemplo cada madrugada y al arrancar, si la base está vacía o los datos son de otro día |
+| `DEMO_PAYMENTS`                           | `true`: pago simulado mientras no haya clave de Stripe                                                             |
 | `STRIPE_SECRET_KEY`                       | La clave secreta de prueba (`sk_test_...`)                                                                         |
 | `STRIPE_WEBHOOK_SECRET`                   | El secreto del webhook (`whsec_...`)                                                                               |
 | `MAIL_FROM` y `RESEND_API_KEY` o `SMTP_*` | El proveedor de correo                                                                                             |

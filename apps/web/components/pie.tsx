@@ -79,8 +79,8 @@ export function Pie() {
       </div>
       <div className="border-t border-primary-foreground/15">
         <p className="mx-auto max-w-6xl px-4 py-4 text-xs text-primary-foreground/70 sm:px-6">
-          Tienda de demostración de una marca inventada. Los pagos usan Stripe
-          en modo prueba: no se cobra dinero real.
+          Tienda de demostración de una marca inventada. Los pagos son de
+          prueba: no se cobra dinero real.
         </p>
       </div>
     </footer>

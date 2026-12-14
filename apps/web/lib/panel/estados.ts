@@ -9,7 +9,7 @@ export const ESTADOS: Record<
   PENDING: {
     nombre: "Esperando pago",
     clase: "bg-muted text-muted-foreground",
-    ayuda: "El cliente está en el pago de Stripe o lo dejó a medias.",
+    ayuda: "El cliente está en la página de pago o lo dejó a medias.",
   },
   PAID: {
     nombre: "Pagado",

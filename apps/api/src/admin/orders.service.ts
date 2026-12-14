@@ -8,6 +8,7 @@ import { webOrigins } from "../common/web-origins.js";
 import type { OrderStatus, Prisma } from "../generated/prisma/client.js";
 import { MailService } from "../mail/mail.service.js";
 import { orderShippedEmail } from "../mail/order-emails.js";
+import { paymentKind } from "../checkout/payment-kind.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import {
   type ChangeStatusInput,
@@ -121,7 +122,7 @@ export class OrdersService {
     const { stripeSessionId, items, ...rest } = order;
     return {
       ...rest,
-      paidWithStripe: stripeSessionId !== null,
+      payment: paymentKind(stripeSessionId),
       items: items.map(({ variant, ...item }) => ({
         ...item,
         sku: variant.sku,

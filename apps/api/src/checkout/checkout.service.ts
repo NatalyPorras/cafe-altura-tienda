@@ -12,6 +12,8 @@ import { orderTotals } from "../common/pricing.js";
 import { webOrigins } from "../common/web-origins.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import type { CheckoutInput } from "./checkout.schemas.js";
+import { DemoPaymentService } from "./demo-payment.service.js";
+import { paymentKind } from "./payment-kind.js";
 import { StripeService } from "./stripe.service.js";
 
 /** Stripe no acepta sesiones que venzan antes de 30 minutos. */
@@ -31,18 +33,26 @@ export class CheckoutService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly stripe: StripeService,
+    private readonly demo: DemoPaymentService,
     config: ConfigService,
   ) {
     this.webUrl = webOrigins(config.get<string>("WEB_URL"))[0];
   }
 
+  /** Qué pago está activo, para que la web explique lo que va a pasar. */
+  mode(): "stripe" | "demo" | "off" {
+    if (this.stripe.configured) return "stripe";
+    return this.demo.enabled ? "demo" : "off";
+  }
+
   /**
    * Crea el pedido (pendiente) y la sesión de pago. El precio sale de la
    * base de datos, nunca del navegador. El stock se revisa aquí, pero baja
-   * recién cuando Stripe confirma el pago.
+   * recién cuando se confirma el pago.
    */
   async create({ customer, items }: CheckoutInput) {
-    this.stripe.assertConfigured();
+    const demo = this.demo.enabled;
+    if (!demo) this.stripe.assertConfigured();
 
     // El mismo producto dos veces en el carrito cuenta como una sola línea.
     const quantities = new Map<string, number>();
@@ -109,6 +119,19 @@ export class CheckoutService {
       },
     });
 
+    if (demo) {
+      const sessionId = this.demo.newSessionId();
+      await this.prisma.order.update({
+        where: { id: order.id },
+        data: { stripeSessionId: sessionId },
+      });
+      return {
+        orderId: order.id,
+        number: order.number,
+        url: `${this.webUrl}/pago-demo/${order.id}?session_id=${sessionId}`,
+      };
+    }
+
     let session: Stripe.Checkout.Session;
     try {
       session = await this.stripe.createCheckoutSession(
@@ -174,7 +197,7 @@ export class CheckoutService {
   }
 
   /**
-   * Lo que ve el cliente al volver de Stripe. Pide el id de la sesión de
+   * Lo que ve el cliente al volver del pago. Pide el id de la sesión de
    * pago además del pedido: solo quien pagó lo conoce.
    */
   async confirmation(orderId: string, sessionId: string) {
@@ -198,6 +221,7 @@ export class CheckoutService {
     return {
       number: order.number,
       status: order.status,
+      payment: paymentKind(order.stripeSessionId),
       customerName: order.customerName,
       customerEmail: order.customerEmail,
       address: order.address,

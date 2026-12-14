@@ -47,7 +47,7 @@ export function orderPaidEmail(order: OrderForEmail, webUrl: string): Mail {
     ["Total pagado", formatPrice(order.totalCents)],
   ];
   const testNote =
-    "Es una tienda de demostración: el pago se hizo con una tarjeta de prueba de Stripe y no se cobró dinero real.";
+    "Es una tienda de demostración: el pago fue de prueba y no se cobró dinero real.";
 
   const text = [
     `Hola, ${firstName}:`,

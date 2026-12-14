@@ -81,14 +81,16 @@ async function DetallePedido({ id }: { id: string }) {
                 <p className="text-sm text-muted-foreground">
                   {ESTADOS[pedido.status].ayuda}{" "}
                   {pedido.status === "PENDING"
-                    ? "Pasa a «Pagado» solo cuando Stripe confirma el pago; desde el panel no se puede cambiar."
+                    ? "Pasa a «Pagado» solo cuando se confirma el pago; desde el panel no se puede cambiar."
                     : "No se puede preparar ni enviar."}
                 </p>
               )}
               {pedido.paidAt && (
                 <p className="mt-4 border-t pt-3 text-sm text-muted-foreground">
                   Pagado el {fechaHoraLarga(pedido.paidAt)}
-                  {pedido.paidWithStripe && " con Stripe (modo de prueba)."}
+                  {pedido.payment === "stripe" &&
+                    " con Stripe (modo de prueba)."}
+                  {pedido.payment === "demo" && " con el pago de demostración."}
                 </p>
               )}
             </div>

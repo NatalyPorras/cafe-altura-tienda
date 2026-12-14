@@ -16,6 +16,8 @@ import { CatalogController } from "./catalog/catalog.controller.js";
 import { CatalogService } from "./catalog/catalog.service.js";
 import { CheckoutController } from "./checkout/checkout.controller.js";
 import { CheckoutService } from "./checkout/checkout.service.js";
+import { DemoPaymentService } from "./checkout/demo-payment.service.js";
+import { OrderPaymentService } from "./checkout/order-payment.service.js";
 import { StripeService } from "./checkout/stripe.service.js";
 import { StripeWebhookService } from "./checkout/stripe-webhook.service.js";
 import { DemoResetService } from "./demo/demo-reset.service.js";
@@ -66,6 +68,8 @@ import { PrismaModule } from "./prisma/prisma.module.js";
     CatalogService,
     CheckoutService,
     StripeService,
+    DemoPaymentService,
+    OrderPaymentService,
     StripeWebhookService,
     MailService,
     OrdersService,

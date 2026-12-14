@@ -10,7 +10,7 @@ import { Resumen } from "@/components/carrito/resumen";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ErrorApi, pedir, type SinStock } from "@/lib/api";
+import { ErrorApi, type ModoPago, pedir, type SinStock } from "@/lib/api";
 import { totales, useCarrito, useCarritoListo } from "@/lib/carrito";
 import { plural, precio } from "@/lib/formato";
 import { AvisoPrueba } from "./aviso-prueba";
@@ -44,7 +44,18 @@ type Datos = z.infer<typeof esquema>;
 /** Los datos de envío se recuerdan en este navegador para la próxima compra. */
 const CLAVE = "cafe-altura:envio";
 
-export function FormularioCheckout() {
+/** Para probar la compra sin escribir datos personales. */
+const EJEMPLO: Datos = {
+  name: "Lucía Ramos",
+  email: "lucia@example.com",
+  phone: "987 654 321",
+  address: "Av. Arequipa 1234, dpto. 502",
+  district: "Miraflores",
+  city: "Lima",
+  reference: "Frente al parque",
+};
+
+export function FormularioCheckout({ modo }: { modo: ModoPago }) {
   const id = useId();
   const listo = useCarritoListo();
   const lineas = useCarrito((estado) => estado.lineas);
@@ -96,7 +107,7 @@ export function FormularioCheckout() {
           })),
         }),
       });
-      // A la página de pago de Stripe; vuelve a /pedido/<id> al terminar.
+      // A la página de pago (Stripe o la simulada); vuelve a /pedido/<id> al terminar.
       window.location.assign(url);
     } catch (e) {
       if (e instanceof ErrorApi && e.status === 409) {
@@ -169,6 +180,8 @@ export function FormularioCheckout() {
       className="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_22rem]"
     >
       <div className="grid gap-8">
+        <AvisoPrueba modo={modo} alUsarEjemplo={() => reset(EJEMPLO)} />
+
         <fieldset className="grid gap-4">
           <legend className="mb-2 text-lg font-semibold">Tus datos</legend>
           {campo("name", "Nombre y apellido", { autoComplete: "name" })}
@@ -203,8 +216,6 @@ export function FormularioCheckout() {
             placeholder: "Frente al parque, portón verde",
           })}
         </fieldset>
-
-        <AvisoPrueba />
       </div>
 
       <aside className="rounded-xl border bg-card p-5 lg:sticky lg:top-24">

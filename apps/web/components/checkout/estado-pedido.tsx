@@ -6,10 +6,10 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { type Confirmacion, ErrorApi, pedir } from "@/lib/api";
 import { useCarrito, useCarritoListo } from "@/lib/carrito";
-import { precio } from "@/lib/formato";
 import { TIENDA } from "@/lib/tienda";
+import { DetallePedido } from "./detalle-pedido";
 
-/** El aviso de Stripe puede tardar unos segundos: se consulta hasta 40 s. */
+/** La confirmación del pago puede tardar unos segundos: se consulta hasta 40 s. */
 const INTENTOS = 20;
 const ESPERA_MS = 2000;
 
@@ -24,7 +24,7 @@ export function EstadoPedido({ id, sesion }: { id: string; sesion: string }) {
   const listo = useCarritoListo();
   const vaciar = useCarrito((s) => s.vaciar);
 
-  // Volver aquí desde Stripe significa que el pago se hizo: el carrito ya
+  // Volver aquí desde el pago significa que el pago se hizo: el carrito ya
   // no hace falta.
   useEffect(() => {
     if (listo && sesion) vaciar();
@@ -104,6 +104,7 @@ export function EstadoPedido({ id, sesion }: { id: string; sesion: string }) {
   const { pedido, esperando } = estado;
   const nombre = pedido.customerName.split(" ")[0];
   const pagado = !["PENDING", "CANCELLED"].includes(pedido.status);
+  const demo = pedido.payment === "demo";
   const cancelado = pedido.status === "CANCELLED";
 
   return (
@@ -131,68 +132,35 @@ export function EstadoPedido({ id, sesion }: { id: string; sesion: string }) {
                 : "Tu pago se está procesando"}
         </h1>
         <p className="mt-3 text-muted-foreground">
-          {pagado
-            ? `Te enviamos el resumen a ${pedido.customerEmail}. Tostamos tu café y lo despachamos en 1 a 3 días hábiles.`
-            : cancelado
-              ? "La sesión de pago venció sin completarse y no se cobró nada."
-              : esperando
-                ? "Stripe nos avisa en unos segundos. No cierres esta página."
-                : `Apenas se confirme te llegará el resumen a ${pedido.customerEmail}.`}
+          {pagado && demo
+            ? "Es una compra de demostración: no se cobró nada ni se enviará ningún producto. El pedido ya aparece en el panel de la tienda."
+            : pagado
+              ? `Te enviamos el resumen a ${pedido.customerEmail}. Tostamos tu café y lo despachamos en 1 a 3 días hábiles.`
+              : cancelado
+                ? "La sesión de pago venció sin completarse y no se cobró nada."
+                : esperando
+                  ? "La confirmación llega en unos segundos. No cierres esta página."
+                  : `Apenas se confirme te llegará el resumen a ${pedido.customerEmail}.`}
         </p>
       </div>
 
-      <div className="mt-8 rounded-xl border bg-card">
-        <p className="border-b px-5 py-3 font-semibold">
-          Pedido {pedido.number}
-        </p>
-        <ul className="grid gap-2 px-5 py-4 text-sm">
-          {pedido.items.map((item, i) => (
-            <li key={i} className="flex justify-between gap-3">
-              <span>
-                {item.quantity} × {item.productName}
-                <span className="block text-muted-foreground">
-                  {item.variantName}
-                </span>
-              </span>
-              <span className="shrink-0 tabular-nums">
-                {precio(item.unitPriceCents * item.quantity)}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <dl className="grid gap-1.5 border-t px-5 py-4 text-sm">
-          <div className="flex justify-between">
-            <dt className="text-muted-foreground">Subtotal</dt>
-            <dd className="tabular-nums">{precio(pedido.subtotalCents)}</dd>
-          </div>
-          <div className="flex justify-between">
-            <dt className="text-muted-foreground">Envío</dt>
-            <dd className="tabular-nums">
-              {pedido.shippingCents ? precio(pedido.shippingCents) : "Gratis"}
-            </dd>
-          </div>
-          <div className="flex justify-between text-base font-semibold">
-            <dt>{pagado ? "Total pagado" : "Total"}</dt>
-            <dd className="tabular-nums">{precio(pedido.totalCents)}</dd>
-          </div>
-        </dl>
-        <div className="border-t px-5 py-4 text-sm">
-          <p className="text-muted-foreground">Envío a</p>
-          <p className="font-medium">
-            {pedido.address}, {pedido.district}, {pedido.city}
-          </p>
-          {pedido.reference && (
-            <p className="text-muted-foreground">{pedido.reference}</p>
-          )}
-        </div>
-      </div>
+      <DetallePedido pedido={pedido} pagado={pagado} />
 
       <p className="mt-4 text-xs text-muted-foreground">
-        Pago de prueba con Stripe: no se cobró dinero real.
+        {demo
+          ? "Pago simulado: no se cobró dinero real."
+          : "Pago de prueba con Stripe: no se cobró dinero real."}
       </p>
-      <Button asChild size="lg" className="mt-6">
-        <Link href="/tienda">Seguir comprando</Link>
-      </Button>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Button asChild size="lg">
+          <Link href="/tienda">Seguir comprando</Link>
+        </Button>
+        {demo && (
+          <Button asChild size="lg" variant="outline">
+            <Link href="/panel/pedidos">Verlo en el panel</Link>
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

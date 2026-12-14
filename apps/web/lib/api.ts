@@ -56,9 +56,13 @@ export interface Producto {
 export type EstadoPedido =
   "PENDING" | "PAID" | "PREPARING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
 
+/** Qué pago tiene activo la API: Stripe, el simulado o ninguno. */
+export type ModoPago = "stripe" | "demo" | "off";
+
 export interface Confirmacion {
   number: number;
   status: EstadoPedido;
+  payment: "stripe" | "demo" | null;
   customerName: string;
   customerEmail: string;
   address: string;

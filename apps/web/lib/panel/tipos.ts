@@ -53,7 +53,8 @@ export interface PedidoPanel {
   paidAt: string | null;
   createdAt: string;
   updatedAt: string;
-  paidWithStripe: boolean;
+  /** null en los pedidos de ejemplo. */
+  payment: "stripe" | "demo" | null;
   items: {
     id: string;
     productName: string;
@@ -66,7 +67,7 @@ export interface PedidoPanel {
   }[];
 }
 
-/** Los estados que el panel puede poner; los demás los pone Stripe. */
+/** Los estados que el panel puede poner; los demás los pone el pago. */
 export type EstadoPreparacion = "PAID" | "PREPARING" | "SHIPPED" | "DELIVERED";
 
 // ---------- Productos ----------

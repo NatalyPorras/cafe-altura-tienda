@@ -87,8 +87,8 @@ export default async function Inicio() {
           />
           <Beneficio
             icono={<ShieldCheck aria-hidden="true" />}
-            titulo="Pago seguro con Stripe"
-            texto="Tienda de demostración: el pago es de prueba, no se cobra dinero."
+            titulo="Pago de prueba"
+            texto="Es una tienda de demostración: prueba la compra completa, no se cobra dinero."
           />
         </ul>
       </section>

@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/panel", "/carrito", "/checkout", "/pedido/"],
+      disallow: ["/panel", "/carrito", "/checkout", "/pago-demo/", "/pedido/"],
     },
     sitemap: new URL("/sitemap.xml", URL_SITIO).href,
   };
