@@ -12,9 +12,11 @@ Tienda en línea de una tostadora de café peruano de especialidad: catálogo co
 | --------------------- | ------------------ | ----------------------------------------- |
 | `admin@cafealtura.pe` | `altura-demo-2026` | Todo el panel: pedidos, productos, ventas |
 
-Los datos vuelven a los de ejemplo cada madrugada (4:00, hora de Lima), así que puedes comprar, cambiar precios y mover pedidos sin miedo. La API corre en un plan gratis: si se durmió, la primera carga puede tardar unos segundos.
+**El pago todavía no está conectado en la demo publicada:** puedes llenar el carrito y los datos de envío, pero al pagar la tienda avisa que los pagos no están configurados. El código del pago con Stripe está completo y cubierto por tests con Stripe simulado (firma del aviso, avisos repetidos y stock); para activarlo faltan las claves de prueba. Ver [Pagos de prueba](#pagos-de-prueba).
 
-Los correos salen por Resend sin dominio propio, así que solo llegan al correo de la cuenta de Resend. Si compras con otro correo, el pedido se crea igual, pero el correo no llega.
+Los datos vuelven a los de ejemplo cada madrugada (4:00, hora de Lima), así que puedes cambiar precios y mover pedidos sin miedo. La API corre en un plan gratis: si se durmió, la primera carga puede tardar unos segundos.
+
+Los correos salen por Resend sin dominio propio, así que solo llegan al correo de la cuenta de Resend. A cualquier otro correo, el aviso no llega.
 
 ## Capturas
 
