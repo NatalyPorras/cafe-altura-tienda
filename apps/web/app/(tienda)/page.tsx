@@ -54,9 +54,9 @@ export default async function Inicio() {
               Café de altura, tostado cada semana
             </h1>
             <p className="mt-5 max-w-lg text-lg text-muted-foreground">
-              Granos de seis regiones del Perú, cultivados entre 1 500 y 1 900
-              metros. Los tostamos los martes en Lima y te los enviamos a todo
-              el país.
+              Granos de seis regiones del Perú, cultivados entre{" "}
+              {"1\u00a0500 y 1\u00a0900\u00a0metros"}. Los tostamos los martes
+              en Lima y te los enviamos a todo el país.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg">

@@ -6,6 +6,7 @@ import {
   Query,
   StreamableFile,
 } from "@nestjs/common";
+import { SkipThrottle } from "@nestjs/throttler";
 import { Public } from "../auth/auth.decorators.js";
 import {
   idParam,
@@ -41,6 +42,8 @@ export class CatalogController {
    * Cada foto tiene su propio id y nunca cambia (una foto nueva es otro id),
    * así que el navegador y la CDN pueden guardarla un año.
    */
+  // Una página muestra muchas fotos: no cuentan para el límite por IP.
+  @SkipThrottle()
   @Get("images/:id")
   @Header("Cache-Control", "public, max-age=31536000, immutable")
   async image(@Param("id", { schema: idParam }) id: string) {

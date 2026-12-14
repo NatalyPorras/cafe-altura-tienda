@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import Image from "next/image";
 import { type Imagen, urlImagen } from "@/lib/api";
 
 /**
@@ -22,10 +23,8 @@ export function FotoProducto({
 }) {
   if (imagen) {
     return (
-      // Las fotos ya vienen del tamaño justo desde la API (servidas con
-      // caché de un año), así que no pasan por el optimizador de Next.
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
+      // La API guarda la foto grande; Next la achica según la pantalla.
+      <Image
         src={urlImagen(imagen)}
         alt={imagen.alt}
         width={imagen.width}
@@ -33,7 +32,6 @@ export function FotoProducto({
         sizes={tamanos}
         loading={prioridad ? "eager" : "lazy"}
         fetchPriority={prioridad ? "high" : undefined}
-        decoding="async"
         className={cn("size-full object-cover", className)}
       />
     );
