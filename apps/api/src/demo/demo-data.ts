@@ -1,7 +1,8 @@
-// Carga los datos de ejemplo: el seed y, más adelante, el reinicio diario de
-// la demo publicada. Borra todo antes de crear, así que se puede correr las
+// Carga los datos de ejemplo: los usan el seed y el reinicio diario de la demo
+// publicada (demo-reset.service.ts). Borra todo antes de crear, así que se puede correr las
 // veces que haga falta. Los pedidos se fechan contando desde hoy, para que el
 // resumen del panel siempre tenga ventas del mes.
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { hashPassword } from "../auth/password.js";
 import { imageInfo } from "../common/image-info.js";
@@ -170,6 +171,25 @@ const DEMO_ORDERS: DemoOrder[] = [
   },
 ];
 
+/**
+ * Un UUID que sale siempre igual de la misma clave. Con ids fijos, el reinicio
+ * diario no rompe los carritos guardados en los navegadores, las sesiones del
+ * panel ni el catálogo que la web tiene en caché.
+ */
+function stableId(key: string) {
+  const bytes = createHash("sha256").update(key).digest().subarray(0, 16);
+  bytes[6] = (bytes[6] & 0x0f) | 0x80; // versión 8: UUID propio
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = bytes.toString("hex");
+  return [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    hex.slice(12, 16),
+    hex.slice(16, 20),
+    hex.slice(20),
+  ].join("-");
+}
+
 /** La foto de un producto, si está en prisma/fotos. */
 function loadPhoto(product: DemoProduct) {
   const file = new URL(`${product.slug}.jpg`, PHOTOS_DIR);
@@ -177,7 +197,11 @@ function loadPhoto(product: DemoProduct) {
   const data = readFileSync(file);
   const info = imageInfo(data);
   if (!info) throw new Error(`La foto ${product.slug}.jpg no se pudo leer`);
-  return { alt: product.photoAlt, ...info, data };
+  // El id depende del contenido: los navegadores guardan cada foto un año, así
+  // que una foto distinta necesita otra dirección.
+  const hash = createHash("sha256").update(data).digest("hex");
+  const id = stableId(`foto:${product.slug}:${hash}`);
+  return { id, alt: product.photoAlt, ...info, data };
 }
 
 export async function loadDemoData(
@@ -199,13 +223,21 @@ export async function loadDemoData(
   );
 
   await tx.user.create({
-    data: { ...DEMO_ADMIN, passwordHash: await hashPassword(password) },
+    data: {
+      id: stableId(`usuario:${DEMO_ADMIN.email}`),
+      ...DEMO_ADMIN,
+      passwordHash: await hashPassword(password),
+    },
   });
 
   const categoryIds = new Map<string, string>();
   for (const [position, category] of DEMO_CATEGORIES.entries()) {
     const created = await tx.category.create({
-      data: { ...category, position },
+      data: {
+        id: stableId(`categoria:${category.slug}`),
+        ...category,
+        position,
+      },
     });
     categoryIds.set(category.slug, created.id);
   }
@@ -220,6 +252,7 @@ export async function loadDemoData(
     if (photo) photos++;
     const created = await tx.product.create({
       data: {
+        id: stableId(`producto:${product.slug}`),
         name: product.name,
         slug: product.slug,
         description: product.description,
@@ -229,6 +262,7 @@ export async function loadDemoData(
         categoryId: categoryIds.get(product.category)!,
         variants: {
           create: product.variants.map((variant, position) => ({
+            id: stableId(`variante:${variant.sku}`),
             ...variant,
             position,
           })),

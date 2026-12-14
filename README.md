@@ -101,6 +101,24 @@ Rutas de la API del panel (todas piden el token de `POST /auth/login`):
 | `POST /admin/products/:id/variants`, `PATCH/DELETE /admin/variants/:id`                                     | Variantes y stock                                 |
 | `POST /admin/products/:id/images`, `PUT /admin/products/:id/images/order`, `PATCH/DELETE /admin/images/:id` | Fotos (multipart, JPG, PNG o WebP de hasta 3 MB)  |
 
+## Publicación
+
+**API y base de datos (Railway).** Un proyecto con PostgreSQL y un servicio desde este repositorio, con la variable `RAILWAY_DOCKERFILE_PATH=apps/api/Dockerfile`. La imagen compila la API y, al arrancar, aplica las migraciones pendientes. Variables del servicio:
+
+| Variable                                  | Valor                                                                                                              |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`                            | La de PostgreSQL en Railway (`${{Postgres.DATABASE_URL}}`)                                                         |
+| `JWT_SECRET`                              | Una cadena larga y aleatoria (ver `.env.example`)                                                                  |
+| `WEB_URL`                                 | La dirección de la web en Vercel                                                                                   |
+| `DEMO_RESET`                              | `true`: carga los datos de ejemplo cada madrugada y al arrancar, si la base está vacía o los datos son de otro día |
+| `STRIPE_SECRET_KEY`                       | La clave secreta de prueba (`sk_test_...`)                                                                         |
+| `STRIPE_WEBHOOK_SECRET`                   | El secreto del webhook (`whsec_...`)                                                                               |
+| `MAIL_FROM` y `RESEND_API_KEY` o `SMTP_*` | El proveedor de correo                                                                                             |
+
+**Webhook (Stripe).** En el modo de prueba, un destino hacia `https://<tu-api>/webhooks/stripe` con los eventos `checkout.session.completed`, `checkout.session.async_payment_succeeded` y `checkout.session.expired`.
+
+**Web (Vercel).** Importa el repositorio con `apps/web` como carpeta raíz y define `NEXT_PUBLIC_API_URL` (la API) y `NEXT_PUBLIC_SITE_URL` (la dirección pública de la web, para los enlaces y Open Graph). Publica primero la API: la web lee el catálogo al compilar.
+
 ## Decisiones técnicas
 
 - **Las fotos se guardan en PostgreSQL**, no en un servicio aparte: una tienda pequeña tiene pocas fotos, así no se pierden al volver a desplegar y no hay otra cuenta que mantener. La API las sirve con caché de un año (cada foto nueva tiene otro id) y el panel las achica en el navegador antes de subirlas.
