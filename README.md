@@ -18,6 +18,12 @@ Los datos vuelven a los de ejemplo cada madrugada (4:00, hora de Lima), así que
 
 Los correos salen por Resend sin dominio propio, así que solo llegan al correo de la cuenta de Resend. A cualquier otro correo, el aviso no llega.
 
+## Video
+
+[![Video de la demo: un pedido confirmado desde el celular](docs/video/portada.jpg)](docs/video/cafe-altura-demo.mp4)
+
+52 segundos, sin sonido, grabados en una copia local con los datos de ejemplo: una compra desde el celular con el pago simulado, el pedido que llega al panel ya pagado y el stock que baja de 5 a 4. Haz clic en la imagen para verlo.
+
 ## Capturas
 
 ![Portada en escritorio con los productos favoritos](docs/capturas/escritorio-portada.jpg)
