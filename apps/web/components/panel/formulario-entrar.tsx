@@ -1,6 +1,7 @@
 "use client";
 
 import { LoaderCircle } from "lucide-react";
+import { unstable_rethrow } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { abrirSesion } from "@/app/panel/acciones";
 import { Button } from "@/components/ui/button";
@@ -49,6 +50,8 @@ export function FormularioEntrar() {
       // Si todo va bien, abrirSesion redirige y no vuelve aquí.
       if (resultado && !resultado.ok) setError(resultado.error);
     } catch (e) {
+      // El salto al panel también llega como excepción: no es un error.
+      unstable_rethrow(e);
       setError(
         e instanceof ErrorApi
           ? e.message
@@ -105,7 +108,7 @@ export function FormularioEntrar() {
       <div className="mt-6 rounded-xl border border-dashed bg-muted/50 p-4 text-sm">
         <p className="font-semibold">¿Vienes a ver la demo?</p>
         <p className="mt-1 text-muted-foreground">
-          Usa esta cuenta de prueba. Los datos se reinician seguido.
+          Usa esta cuenta de prueba. Los datos se reinician cada madrugada.
         </p>
         <div className="mt-3 grid gap-2">
           {DEMO.map((cuenta) => (

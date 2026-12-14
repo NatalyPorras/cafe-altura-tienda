@@ -2,6 +2,28 @@
 
 Tienda en línea de una tostadora de café peruano de especialidad: catálogo con filtros y búsqueda, carrito que se guarda, pago con Stripe en modo prueba y un panel para manejar pedidos, productos y stock. Café Altura es una marca inventada y **no se cobra dinero real**.
 
+## Demo
+
+- Web: https://cafe-altura-tienda.vercel.app
+- Panel: https://cafe-altura-tienda.vercel.app/panel/entrar · el botón de prueba llena el correo y la contraseña
+- API: https://cafe-altura-api-production.up.railway.app/health
+
+| Usuario               | Contraseña         | Qué ve                                    |
+| --------------------- | ------------------ | ----------------------------------------- |
+| `admin@cafealtura.pe` | `altura-demo-2026` | Todo el panel: pedidos, productos, ventas |
+
+Los datos vuelven a los de ejemplo cada madrugada (4:00, hora de Lima), así que puedes comprar, cambiar precios y mover pedidos sin miedo. La API corre en un plan gratis: si se durmió, la primera carga puede tardar unos segundos.
+
+Los correos salen por Resend sin dominio propio, así que solo llegan al correo de la cuenta de Resend. Si compras con otro correo, el pedido se crea igual, pero el correo no llega.
+
+## Capturas
+
+![Portada en escritorio con los productos favoritos](docs/capturas/escritorio-portada.jpg)
+
+| Catálogo en el celular                                                                                       | Resumen del panel                                                                    |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| <img src="docs/capturas/celular-tienda.jpg" alt="Catálogo con filtros y búsqueda en el celular" width="300"> | ![Resumen del panel con ventas, pedidos y stock](docs/capturas/escritorio-panel.jpg) |
+
 ## Qué hace
 
 **Para el cliente**, sin crear cuenta:
@@ -117,7 +139,7 @@ Rutas de la API del panel (todas piden el token de `POST /auth/login`):
 
 **Webhook (Stripe).** En el modo de prueba, un destino hacia `https://<tu-api>/webhooks/stripe` con los eventos `checkout.session.completed`, `checkout.session.async_payment_succeeded` y `checkout.session.expired`.
 
-**Web (Vercel).** Importa el repositorio con `apps/web` como carpeta raíz y define `NEXT_PUBLIC_API_URL` (la API) y `NEXT_PUBLIC_SITE_URL` (la dirección pública de la web, para los enlaces y Open Graph). Publica primero la API: la web lee el catálogo al compilar.
+**Web (Vercel).** Importa el repositorio con `apps/web` como carpeta raíz y define `NEXT_PUBLIC_API_URL` (la API). Con un dominio propio, define también `NEXT_PUBLIC_SITE_URL`; si falta, los enlaces y Open Graph usan el dominio de Vercel. Publica primero la API: la web lee el catálogo al compilar.
 
 ## Decisiones técnicas
 
@@ -125,6 +147,18 @@ Rutas de la API del panel (todas piden el token de `POST /auth/login`):
 - **El catálogo se guarda en caché en la web** (`"use cache"` con la etiqueta `catalogo`) y el panel la invalida en cada cambio, así la tienda carga rápido y no muestra datos viejos.
 - **El pedido guarda el nombre y el precio de cada producto** al momento de la compra: si después cambia el producto, el pedido sigue diciendo lo que se pagó. Por eso lo que ya tiene pedidos no se borra, se desactiva.
 - **La sesión del panel** es el token de la API en una cookie `httpOnly`: el navegador no puede leerlo y las páginas del panel llaman a la API desde el servidor de Next.
+
+## Calidad
+
+PageSpeed Insights en modo celular, sobre la demo publicada (13 de diciembre de 2026):
+
+| Página           | Rendimiento | Accesibilidad | Buenas prácticas | SEO |
+| ---------------- | ----------- | ------------- | ---------------- | --- |
+| `/`              | 100         | 100           | 100              | 100 |
+| `/tienda`        | 100         | 100           | 96               | 100 |
+| `/producto/jaen` | 100         | 100           | 100              | 100 |
+
+El carrito, el pago, los pedidos y el panel llevan `noindex` a propósito.
 
 ## Comandos
 
